@@ -83,3 +83,11 @@ Next action on return (Tue 10 Nov): re-entry check, then [T-03 unfinished items 
 - Added complete module and function docstrings to `scripts/aptos_split_dataset.py`, covering manifest loading, official-label validation, image lookup, copy/link placement, dataset building, output verification, summaries, and CLI arguments.
 - Updated `tests/test_aptos_split_dataset.py` with a corrected module description and run command, a documented temporary-project fixture helper, and concise docstrings for the happy-path, failure, overwrite, symlink, leakage, and real-data checks.
 - Python syntax compilation passed for both files. The focused pytest run could not start because `pytest` is not installed in the available Python environment. Next: run the APTOS split test suite in the project environment.
+
+## 2026-12-03 — Saturated-FOV image triage workflow
+
+- Added `src/fundus/features/fov_triage.py` to initialize and maintain a separate review CSV for saturated-FOV images, display diagnosis-blind image batches, validate A/B/C annotations, preserve UTC review timestamps, and share decisions across confirmed duplicate groups.
+- Added review progress reporting with a completion confirmation and support for saving category/reason rows in displayed batch order without manually entering image IDs.
+- Added `tests/test_fov_triage.py` for queue creation and resumption, duplicate-group handling, annotation validation, image display, and progress/completion behavior.
+- The notebook review loop is present in `notebooks/01_image_variation.ipynb`; that notebook currently has broader uncommitted changes and is being kept out of this focused commit.
+- Python syntax compilation and focused whitespace checks passed. Pytest was not available in the command environment for this run; execute `pytest tests/test_fov_triage.py` in the project environment.
