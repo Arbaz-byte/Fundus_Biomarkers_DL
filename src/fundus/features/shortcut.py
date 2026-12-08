@@ -27,7 +27,6 @@ GRADE_NAMES = {0: "No DR", 1: "Mild", 2: "Moderate", 3: "Severe", 4: "Proliferat
 ACQUISITION_FEATURES = ["width", "height", "aspect_ratio"]
 
 # Whole-image statistics  (include the black border).
-
 WHOLE_IMAGE_FEATURES = [
     "file_size_bytes", "brightness_mean", "red_mean", "green_mean", "blue_mean",
     "red_std", "green_std", "blue_std", "blur_laplacian_variance", "black_border_fraction",
@@ -160,16 +159,16 @@ def make_shortcut_pipeline(classifier, feature_names: Sequence[str]) -> Pipeline
 
 def shortcut_metrics(y_true, y_pred) -> dict:
     """Compute classification metrics for the five diabetic-retinopathy grades.
-
+    
     Quadratic weighted kappa is the primary ordinal metric; macro F1 and
     balanced accuracy help reveal performance across imbalanced classes,
     while accuracy reports the overall fraction of correct predictions.
-
+    
     Args:
         y_true: One-dimensional sequence of true grade labels.
         y_pred: One-dimensional sequence of predicted grade labels aligned
             with ``y_true``.
-
+            
     Returns:
         Dictionary with ``"qwk"``, ``"macro_f1"``,
         ``"balanced_accuracy"``, and ``"accuracy"`` metric values.
@@ -184,12 +183,12 @@ def shortcut_metrics(y_true, y_pred) -> dict:
 
 def cross_validate_pipeline(pipeline, X: pd.DataFrame, y, cv_splits) -> pd.DataFrame:
     """Evaluate a pipeline on precomputed train/score folds.
-
+    
     A fresh clone is fitted on each fold's training indices and evaluated on
     that fold's held-out indices. This reports fold-wise performance while
     allowing pipeline preprocessing to learn only from each fold's training
     rows.
-
+    
     Args:
         pipeline: Scikit-learn-compatible estimator or pipeline supporting
             ``fit`` and ``predict``.
@@ -199,16 +198,16 @@ def cross_validate_pipeline(pipeline, X: pd.DataFrame, y, cv_splits) -> pd.DataF
             ``X``.
         cv_splits: Iterable of ``(fit_indices, score_indices)`` pairs, such
             as the output of a scikit-learn cross-validation splitter.
-
+            
     Returns:
         DataFrame with one row per fold, containing ``"fold"`` and all
         metrics returned by ``shortcut_metrics``.
     """
     rows = []
     y = np.asarray(y)
-
+    
     for fold_number, (fit_indices, score_indices) in enumerate(cv_splits, start=1):
-
+        
         model = clone(pipeline)
         model.fit(X.iloc[fit_indices], y[fit_indices])
         rows.append({"fold": fold_number, **shortcut_metrics(y[score_indices], model.predict(X.iloc[score_indices]))})
@@ -217,11 +216,11 @@ def cross_validate_pipeline(pipeline, X: pd.DataFrame, y, cv_splits) -> pd.DataF
 
 def resolution_label(frame: pd.DataFrame) -> pd.Series:
     """Encode each image's dimensions as a resolution string.
-
+    
     Args:
         frame: DataFrame containing numeric ``"width"`` and ``"height"``
             columns.
-
+            
     Returns:
         String Series with the same index as ``frame``, formatted as
         ``"<width>x<height>"`` (for example, ``"2588x1958"``).
@@ -231,13 +230,13 @@ def resolution_label(frame: pd.DataFrame) -> pd.Series:
 
 def resolution_lookup_predictions(train: pd.DataFrame, target: pd.DataFrame, label_column: str = "diagnosis"):
     """Predict target labels using only each image's exact resolution.
-
+    
     For each resolution present in the training data, the predicted label is
     its most frequent training label. Unseen resolutions use the overall
     training-label mode. This simple baseline tests whether acquisition
     resolution alone is associated with the target, without fitting a model
     or using target labels.
-
+    
     Args:
         train: Training DataFrame containing ``"width"``, ``"height"``, and
             ``label_column``.
@@ -245,7 +244,7 @@ def resolution_lookup_predictions(train: pd.DataFrame, target: pd.DataFrame, lab
             to predict.
         label_column: Name of the target-label column in ``train``.
             Defaults to ``"diagnosis"``.
-
+            
     Returns:
         NumPy integer array of predictions in the same row order as
         ``target``.
