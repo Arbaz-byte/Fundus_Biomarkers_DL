@@ -40,5 +40,11 @@ FDL-env/
 !data/processed/.gitkeep
 
 # APTOS IDs, labels, and per-image split are not cleared for redistribution
-configs/splits/aptos_v1.csv
+configs/splits/
+
 reports/preds/aptos_*.csv
+
+# There is no permission for data sharing see DATA_POLICY.md
+data/
+
+reports/
