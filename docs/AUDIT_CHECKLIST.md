@@ -25,6 +25,7 @@ Run the relevant section before trust anything , report or commit a number. Tick
 - [ ] A baseline sits next to every model (majority class, metadata-only, resolution lookup).
 - [ ] Uncertainty reported (fold spread, seeds, or bootstrap interval).
 - [ ] Results reported per source (resolution group) as well as overall.
+- [ ] The notebook 02 official-source rerun is reconciled with `reports/aptos_metadata_shortcut_summary.json` and `reports/aptos_metadata_within_source.csv`.
 - [ ] A score that looks too good triggers a leakage hunt before anything else.
 - [ ] Validation set use is stated (what it was used for and how often).
 - [ ] Numbers in text equal the printed output and the saved JSON/CSV files.

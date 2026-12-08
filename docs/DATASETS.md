@@ -33,6 +33,8 @@ The local per-ID report at `data/processed/aptos_source_comparison.csv` confirms
 
 Old counts, split assignments, shortcut scores, preprocessing QA, cache outputs, and model results remain **historical**, not accepted results for the active workflow. Exact file identity means the old copy does not add different image pixels, but previous split-dependent results still need to be reproduced from the official root using the new, controlled split. Do not combine source folders. Keep the old folder git-ignored and remove it only after confirming it is no longer needed.
 
+The old-copy metadata-only shortcut result is therefore replaced in the active workflow by the official-source rerun in `notebooks/02_metadata_shortcut_test.ipynb`. Its complete official-run summary is also saved locally at `reports/aptos_metadata_shortcut_summary.json`; the active result is CV QWK 0.685 ± 0.030 and validation QWK 0.682 on 2,562 training and 549 validation images. The local test partition and Kaggle competition test set remain separate and sealed.
+
 The audit script and notebook write per-image metadata and derived tables only to git-ignored `data/processed/`. Keep the per-ID comparison report and audit outputs local; do not publish their contents or aggregate findings until the applicable competition terms have been checked.
 
 ## Other datasets considered

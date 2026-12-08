@@ -10,7 +10,7 @@ This roadmap replaces all earlier versions. It starts from the official-source r
 
 - **Consequence:** the official test partition cannot be used for labelled evaluation. The project therefore creates a **local three-way split** (train, validation, local test) from the labelled training set. The local test partition stays sealed until a phase's final evaluation. See decision D-005 (to record).
 
-- **Next:** repository hygiene, split, metadata and shortcut re-analysis, preprocessing re-audit, cache, baseline.
+- **Next:** preprocessing re-audit, cache, baseline. The official split and notebook 02 metadata-shortcut rerun are complete.
 
 ## Rhythm
 
@@ -57,7 +57,7 @@ This roadmap replaces all earlier versions. It starts from the official-source r
 | Sun 15 Nov (half) | none | **Repository hygiene:** check git history for committed labelled IDs, image outputs and the old split manifest, and decide on a history rewrite; fix links to files that are no longer public; renumber decisions; record the Day 00 audit summary and decisions D-005 to D-007; push this roadmap | history check result in LOG; `git check-ignore -v` confirms raw data, processed data and manifests are ignored; no dead links |
 | Tue 17 Nov | Scores, loss, backpropagation, autograd (derive on paper, code in NumPy, check the gradient numerically, compare with PyTorch) | **Split:** stratified train / validation / local-test split from the labelled training set; near-duplicates grouped first; manifest local and git-ignored; rewrite the split script for the flat official layout | partitions disjoint; class counts printed; no duplicate group crosses a partition; tests pass |
 | Thu 19 Nov | Convolution: filters, feature maps, pooling, output size, parameter count (NumPy `conv2d` against PyTorch) | **Metadata profiling:** rerun notebook 01 on the official training images (train and validation only); adapt paths to the flat layout | metadata table complete and matching the manifest; no per-image outputs staged |
-| Sat 21 Nov | `nn.Module`, `Dataset`, `DataLoader` | **Shortcut test:** rerun notebook 02 on the new train/validation split; compare with the archived old-copy numbers and record whether the images were identical | numbers recorded; text matches output |
+| Sat 21 Nov | `nn.Module`, `Dataset`, `DataLoader` | **Shortcut test:** rerun notebook 02 on the new train/validation split; compare with the archived old-copy numbers and record whether the images were identical | **Completed 8 Dec:** 2,562 train / 549 validation; CV QWK 0.685 ± 0.030; validation QWK 0.682; resolution lookup 0.599 |
 | Sun 22 Nov (half) | none | **Flex:** README, LOG, DECISIONS; weekly review; teach-back of one concept | docs updated |
 | Tue 24 Nov | Optimization practice: learning rate, optimizers, regularisation, overfitting, device (`mps`) | **Preprocessing re-audit:** mask QA sample across resolution families, saturated-mask count, geometry checks; fill measured results into `APTOS_PREPROCESSING.md` | QA verdicts and saturation rate recorded; every claim has a number |
 | Thu 26 Nov | Architectures and transfer learning (residual connections, pretrained networks) | **Cache and cue test:** rebuild the 256 px cache for train and validation; rerun notebook 03c | cache verified; cue-test numbers recorded |
@@ -85,7 +85,7 @@ Dates move if a block is missed; the sprint review can move by a few days. If a 
 | `scripts/audit.py`, `notebooks/00_*` (Day 00 audit; outputs local) | done |
 | `scripts/create_aptos_split.py` (rewritten), local manifest under `data/processed/` (git-ignored) | Tue 17 Nov |
 | `notebooks/01_image_variation.ipynb` (rerun) | Thu 19 Nov |
-| `notebooks/02_metadata_shortcut_test.ipynb` (rerun) | Sat 21 Nov |
+| `notebooks/02_metadata_shortcut_test.ipynb` (rerun) | completed 8 Dec |
 | `notebooks/03_preprocessing_design.ipynb`, `docs/APTOS_PREPROCESSING.md` | Tue 24 Nov |
 | `scripts/cache_preprocessed.py`, `notebooks/03c_cache_and_cue_test.ipynb` | Thu 26 Nov |
 | `src/fundus/datasets/torch_dataset.py`, `src/fundus/models/cnn.py`, `tests/` | Sat 28 Nov |

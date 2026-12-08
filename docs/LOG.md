@@ -15,7 +15,7 @@ One entry per working day: what I did, what broke, what I learned, what is next.
 
 ## 2026-10-28
 - First versions of the image-variation and metadata-shortcut notebooks executed.
-- Main result: metadata alone predicts the grade (CV QWK 0.698, validation 0.692); resolution alone gives 0.594 as a lookup table.
+- **Historical third-party/pre-split result:** metadata alone predicted the grade (CV QWK 0.698, validation 0.692); resolution alone gave 0.594 as a lookup table. This entry is superseded by the 8 December 2026 official-source rerun.
 - [What I learned / what surprised me.]
 
 ## 2026-10-30
@@ -100,3 +100,15 @@ Next action on return (Tue 10 Nov): re-entry check, then [T-03 unfinished items 
 - Completed diagnosis-blind manual review of all 164 flagged images: 126 A (usable; boundary detector missed the field), 38 B (tightly framed but usable), and 0 C (confirmed unusable). No images are currently recommended for exclusion.
 - The generated metadata CSV (`data/processed/aptos_development_image_metadata.csv`) records the automatic `fov_saturated` flag. Manual decisions are kept separately in `data/processed/qa/aptos_development_fov_triage.csv`; these QA annotations are not model inputs. Keep A/B images in ordinary CNN training and evaluation, and exclude saturated rows only from analyses requiring valid retinal-only FOV measurements. Any future C-based exclusion should be a separate documented training comparison, not a silent change to validation/test.
 - Recommended next evidence: report CNN performance by resolution/source-sensitive groups, investigate within-resolution cues with a clinical collaborator, and use external data to assess generalisation.
+
+## 2026-12-08 — Official metadata shortcut analysis complete
+
+- Re-ran `notebooks/02_metadata_shortcut_test.ipynb` on the official APTOS competition download using the frozen split manifest `configs/splits/aptos_official_split_v1.csv`.
+- The realized analysis cohort contains 2,562 training and 549 validation images. The sealed local-test partition was not loaded or used.
+- The locked HistGradientBoosting model (50 leaves, learning rate 0.1, 200 iterations) achieved grouped 5-fold training CV QWK **0.685 ± 0.030** and one-time validation QWK **0.682**. Validation macro-F1 was 0.450, balanced accuracy 0.452, and accuracy 0.690.
+- Majority and stratified-random validation baselines reached QWK 0.000 and 0.033, respectively. The full classification report shows strong No DR recall (0.933) but weak Severe (0.167) and Proliferative (0.068) recall.
+- An exact-resolution lookup reached validation QWK **0.599**, or 88% of the 13-feature model's validation QWK. Geometry alone reached CV QWK 0.558; geometry plus dark-border fraction reached 0.597. Whole-image content reached 0.687, and all 13 whole-image features reached 0.685.
+- The FOV-valid analysis excluded 164 saturated-FOV images overall, leaving 2,423 training and 524 validation rows. FOV framing reached CV QWK 0.593, FOV colour and sharpness reached 0.668, and all 13 whole-image plus FOV features reached 0.693.
+- Duplicate scanning found 2,993 groups across 3,111 development images. No detected near-duplicate group crossed train and validation, so 0 validation images had a detected twin in training.
+- Within-resolution FOV-valid results showed residual signal in 2588 × 1958 (QWK 0.368; 325 images) and 2416 × 1736 (QWK 0.176; 531 images). These resolution labels are proxies, not confirmed clinic or camera identifiers.
+- Updated the notebook markdown cells and final conclusion to match this official-source run. Preserved the historical third-party and pre-split values only in their clearly historical locations.

@@ -31,6 +31,8 @@ The current code in `src/fundus/preprocessing.py` provides `crop_to_fov`, `pad_t
 
 The source-comparison report establishes that the old labeled image files are byte-identical to images in official `train_images`, with matching labels. The old copy's `test` partition is not the official competition test set. The local metadata audit found grade imbalance and a resolution-grade association; treat the latter as a potential shortcut, not a clinical conclusion. Exact class and resolution counts remain in the git-ignored audit outputs and are not cleared for public release.
 
+The official-source metadata-shortcut rerun is complete in `notebooks/02_metadata_shortcut_test.ipynb`. The 13 whole-image measurements reached grouped 5-fold CV QWK **0.685 ± 0.030** and validation QWK **0.682** on 2,562 training and 549 validation images. Geometry-only CV QWK was 0.558, geometry plus dark-border fraction was 0.597, and exact-resolution lookup reached validation QWK 0.599. FOV-valid framing reached CV QWK 0.593 and FOV colour/sharpness reached 0.668, using 2,423 training and 524 validation rows after saturated-mask exclusion. These findings indicate that acquisition, framing and image-statistic shortcuts are substantial; they do not identify the camera or clinic, establish a lesion signal, or demonstrate CNN shortcut use.
+
 ## Open tasks
 
 - [x] Rewrite `scripts/create_aptos_split.py` to read only official `train.csv` and `train_images/`, emit a local git-ignored 70/15/15 manifest, and report actual split/class/group counts.
