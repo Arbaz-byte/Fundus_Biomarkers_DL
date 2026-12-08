@@ -8,7 +8,7 @@ Naming: `NN_topic.ipynb`, lowercase, one question per notebook; the requested Da
 |---|---|---|
 | [00_Dataset_audit](00_Dataset_audit.ipynb) | Do the old and official sources reconcile, and how do grades and native resolutions relate? | audit complete locally; outputs ignored; review before 01 |
 | 01_image_variation | How much do the images differ, and does it line up with the grade? | rerun required after 00 and a new official-source split |
-| 02_metadata_shortcut_test | How well does metadata alone predict the grade? | rerun required; previous outputs superseded |
+| 02_metadata_shortcut_test | How well does metadata alone predict the grade? | complete on the official split; CV QWK 0.685 ± 0.030, validation QWK 0.682 |
 | 03_preprocessing_design | Does retina detection work across the new training images? | rerun required; prior QA superseded |
 | 03b_contrast_exploration | How do CLAHE settings and other variants change label-free statistics? | exploratory; rerun on new source before using |
 | 03c_cache_and_cue_test | Is the cache correct, what does it cost, and how much of the source cue survives preprocessing? | rerun required after new split and cache |

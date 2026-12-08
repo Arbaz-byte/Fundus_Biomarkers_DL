@@ -9,7 +9,7 @@ Deep learning and physics-based biomarker analysis of retinal fundus images, usi
 | Phase | Focus | Status |
 |---|---|---|
 | 0 | Repository and data policy | done; Day 00 source audit complete |
-| 1a | Image-variation audit and metadata shortcut test (notebooks 01, 02) | rerun required on official competition data |
+| 1a | Image-variation audit and metadata shortcut test (notebooks 01, 02) | official-data rerun complete; notebook 02 validation and shortcut findings recorded |
 | 1b | Preprocessing and baseline CNN | prior data-dependent results superseded; restart after dataset intake audit |
 | 2 | Training pipeline, imbalance handling, enhancement ablation | not started |
 | 3 | Vessel segmentation (DRIVE) | not started |
@@ -21,9 +21,9 @@ The task board with owners, dates and acceptance criteria is in [docs/ROADMAP.md
 
 ## Current status: fresh dataset baseline
 
-The active source is the [official APTOS 2019 Kaggle competition download](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data), obtained 14 November 2026 and stored locally under `data/raw/APTOS-2019-kaggle-competition/`. It provides train and test partitions, with no supplied validation set. The local Day 00 audit is complete; create a new local validation split before rerunning notebooks 01 and 02.
+The active source is the [official APTOS 2019 Kaggle competition download](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data), obtained 14 November 2026 and stored locally under `data/raw/APTOS-2019-kaggle-competition/`. It provides train and test partitions, with no supplied validation set. The local Day 00 audit and fixed official train/validation/local-test split are complete. Notebook 01 profiles the official development set, and notebook 02 reports a metadata-only shortcut analysis.
 
-The local ID, label, and exact-byte comparison confirms the old copy is the same labeled image pool as official `train_images`; it is not additional data, and its folder named `test` is not the Kaggle competition test set. The metadata audit found class imbalance and grade/resolution association; detailed tables remain local-only under ignored `data/processed/`. Split-dependent results still need to be rerun under the official-source split. See [docs/DATASETS.md](docs/DATASETS.md) and [docs/LOG.md](docs/LOG.md).
+The local ID, label, and exact-byte comparison confirms the old copy is the same labeled image pool as official `train_images`; it is not additional data, and its folder named `test` is not the Kaggle competition test set. The metadata audit found class imbalance and grade/resolution association; detailed tables remain local-only under ignored `data/processed/`. The official-source shortcut rerun used 2,562 train and 549 validation images: the locked 13-feature model reached CV QWK **0.685 ± 0.030** and validation QWK **0.682**, while exact-resolution lookup reached validation QWK **0.599**. FOV-valid analyses used 2,423 train and 524 validation rows. See [docs/DATASETS.md](docs/DATASETS.md), [notebooks/02_metadata_shortcut_test.ipynb](notebooks/02_metadata_shortcut_test.ipynb), and [docs/LOG.md](docs/LOG.md).
 
 ## Preprocessing
 
