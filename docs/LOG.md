@@ -112,3 +112,8 @@ Next action on return (Tue 10 Nov): re-entry check, then [T-03 unfinished items 
 - Duplicate scanning found 2,993 groups across 3,111 development images. No detected near-duplicate group crossed train and validation, so 0 validation images had a detected twin in training.
 - Within-resolution FOV-valid results showed residual signal in 2588 × 1958 (QWK 0.368; 325 images) and 2416 × 1736 (QWK 0.176; 531 images). These resolution labels are proxies, not confirmed clinic or camera identifiers.
 - Updated the notebook markdown cells and final conclusion to match this official-source run. Preserved the historical third-party and pre-split values only in their clearly historical locations.
+
+## 2026-12-13 — FOV mask review and decision
+
+- Reviewed the 29 selected mask/crop examples in `notebooks/03_preprocessing_design.ipynb`: 17 OK, 4 BORDERLINE, and 8 FAIL. The failures were `2d552318eb07` (474x358), `78d53c82a23e` (640x480), and `0097f532ac9f`, `02358b47ea89`, `0551676cc2aa`, `05b1bb2bdb81`, `07f5d7baf907`, `08c17a2d95b7` (all 2588x1958). The common issue was that the mask covered nearly the full frame instead of isolating the visible FOV, often retaining dark peripheral background.
+- Kept threshold 10 and current crop behavior; retained all images and the `fov_saturated` QA flag. The 29-image sample is not sufficient evidence to select a replacement threshold. See D-010 in `docs/DECISIONS.md`; any threshold experiment remains separate and should include matched controls and diagnosis-blinded overlay review.
