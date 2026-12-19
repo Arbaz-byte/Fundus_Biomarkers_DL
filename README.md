@@ -29,6 +29,14 @@ The local ID, label, and exact-byte comparison confirms the old copy is the same
 
 The current preprocessing implementation and synthetic unit tests are reusable starting points, not yet validated on the official competition images. Re-audit image dimensions, framing, retina masks, resize behavior, and preprocessing choices on the new training set before caching or training. Do not inspect or tune on the official test set. See [docs/APTOS_PREPROCESSING.md](docs/APTOS_PREPROCESSING.md). The old-copy analysis is archived in [docs/PREPROCESSING.md](docs/PREPROCESSING.md).
 
+### 19 December 2026 · Saturated-FOV threshold experiment
+
+- Found that 164 official train/validation images are flagged saturated at threshold 10: 126 at 2588 × 1958, 35 at 640 × 480, and 3 at 1476 × 1117.
+- A global threshold is rejected: t=20 rescues 129 images but changes 7 of 55 control masks by more than 2 % (maximum 14.57 %).
+- Added a diagnosis-blind, label-free per-image rule in `src/fundus/features/fov_threshold.py`: dark and uniform corners use `max(10, ceil(pooled corner p95) + 3)`; otherwise threshold 10 is retained. The rule rescues 129 images and leaves 35 still saturated, all at 640 × 480.
+- Diagnosis-blind overlay review of 30 rescued/still-saturated examples produced 18 OK and 12 BORDERLINE samples, with 0 FAIL. Keep and flag the remaining 35 full-frame images as `full_frame`; do not drop or repair them. Keep t=10 for preprocessing fallback.
+- Focused tests pass in `tests/test_fov_threshold.py` (`24 passed`). Next work is to inspect the two controls changed by more than 2 %, integrate the rule into cache/metadata generation, rebuild caches, and rerun the cue test.
+
 ## Repository layout
 
 ```
@@ -37,7 +45,7 @@ data/           local data only, git-ignored (see data/README.md)
 docs/           ROADMAP, LOG, DECISIONS, APTOS_PREPROCESSING, DATASETS, DATA_POLICY, AUDIT_CHECKLIST
                 PREPROCESSING is the archived analysis of the superseded source
 notebooks/      00_Dataset_audit, 01_image_variation, 02_metadata_shortcut_test, 03_preprocessing_design,
-                03b_contrast_exploration (exploratory), 03c_cache_and_cue_test
+                03a_saturated_fov_exploration, 03b_contrast_exploration (exploratory), 03c_cache_and_cue_test
 reports/        aggregate results and figures only (see reports/README.md)
 scripts/        compare_aptos_sources.py, audit.py, create_aptos_split.py, evaluate_aggregate.py, cache_preprocessed.py
 src/fundus/
@@ -45,12 +53,12 @@ src/fundus/
   caching.py          builds the preprocessed image cache (train and val only by default)
   datasets/           dataset adapters
   duplicates.py       near-duplicate image grouping
-  features/           image_metadata.py (image and field-of-view measurements), shortcut.py (shortcut-test helpers)
+  features/           fov_threshold.py (corner-based threshold rule), image_metadata.py (image and field-of-view measurements), shortcut.py (shortcut-test helpers)
   metrics.py          evaluation metrics
   models/             model code (filled in Sprint 1, T-05)
   preprocessing.py    crop, pad, resize and the optional contrast variants
   splits.py           split helpers
-tests/          test_caching, test_image_metadata_fov, test_preprocessing, test_shortcut_and_duplicates, test_splits
+tests/          test_caching, test_fov_threshold, test_image_metadata_fov, test_preprocessing, test_shortcut_and_duplicates, test_splits
 .gitignore  LICENSE  pyproject.toml  README.md  requirements.txt
 ```
 
