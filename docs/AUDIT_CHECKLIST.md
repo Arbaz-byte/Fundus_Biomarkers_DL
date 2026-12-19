@@ -18,6 +18,9 @@ Run the relevant section before trust anything , report or commit a number. Tick
 - [ ] One module per purpose (no duplicate files such as `preprocess.py` and `preprocessing.py`).
 - [ ] Same metric function everywhere (QWK, macro-F1, balanced accuracy).
 - [ ] Preprocessing is identical for train, validation and any later split.
+- [ ] For the official APTOS FOV rule, rerun the focused `tests/test_fov_threshold.py` tests; verify deterministic per-image thresholds and `mask_status` without accessing diagnosis labels.
+- [ ] Review the per-image threshold rule against controls and diagnosis-blind overlays before production use; record remaining `full_frame` images and exclude them only from retinal-only `fov_*` analyses, not from model training by default.
+- [ ] Confirm the cache and metadata builder both use the same threshold rule and record its threshold/status; compare rebuilt outputs and rerun the source/padding cue test before adopting them.
 - [ ] Notebooks run from a clean kernel: no cell depends on code that was deleted or moved.
 - [ ] When the "largest" or "smallest" items are selected, check for ties (a top-6 of a tied value is an arbitrary subset); count the whole group.
 
@@ -30,6 +33,7 @@ Run the relevant section before trust anything , report or commit a number. Tick
 - [ ] Validation set use is stated (what it was used for and how often).
 - [ ] Numbers in text equal the printed output and the saved JSON/CSV files.
 - [ ] Every current preprocessing claim in `docs/APTOS_PREPROCESSING.md` has a number or reproducible demonstration; `docs/PREPROCESSING.md` is historical only.
+- [ ] The 19 Dec threshold experiment is described as provisional until the two controls changed by more than 2 % are inspected and cache/metadata/cue-test integration is verified.
 
 ## D. Repository hygiene
 - [ ] `pytest -q` is green.
