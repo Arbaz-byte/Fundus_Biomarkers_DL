@@ -47,6 +47,7 @@ FOV_COLUMNS = [
 
 
 def estimate_fov_mask(rgb: np.ndarray, black_threshold: int = 10) -> np.ndarray:
+    
     """Estimate the retinal field-of-view mask from an RGB image.
     
     Pixels with any channel greater than ``black_threshold`` are candidates.
@@ -64,7 +65,7 @@ def estimate_fov_mask(rgb: np.ndarray, black_threshold: int = 10) -> np.ndarray:
         pixel in the estimated retinal field. Returns an all-false mask if no
         foreground component is detected.
     """
-    candidate = (rgb.max(axis=2) > black_threshold).astype(np.uint8)
+    candidate = (rgb.max(axis=2) > black_threshold).astype(np.uint8) # one per pixel. This is called a mask.
     
     small_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     large_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))
@@ -323,4 +324,4 @@ def _with_progress(iterator, total, show_progress):
         from tqdm.auto import tqdm
     except ImportError:  # progress bars are optional
         return iterator
-    return tqdm(iterator, total=total, desc="Profiling images")
+    return tqdm(iterator, total=total, desc="Profiling images...")
