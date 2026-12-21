@@ -128,3 +128,12 @@ Next action on return (Tue 10 Nov): re-entry check, then [T-03 unfinished items 
 - **Code and tests:** added `src/fundus/features/fov_threshold.py` for corner statistics, threshold selection, mask profiling, control selection, rule evaluation, mask status, and production decisions. Added `tests/test_fov_threshold.py`; the focused suite passes 24 tests.
 - **Notebook work:** added clear subheadings throughout `notebooks/03a_saturated_fov_exploration.ipynb`, including selection, methods, observations, interpretation, decision, handling, limitations, and next steps. Fixed the policy summary grouping and report path in the notebook.
 - **Next:** inspect the two controls moved by more than 2 %; integrate `ft.preprocess_with_rule` into cache and metadata generation; rebuild and compare the cache; rerun `03c_cache_and_cue_test`; and test whether source/padding cues remain.
+
+## 2026-12-21 — Frozen cache and cue-test tooling
+
+- Added the frozen-cache implementation in `src/fundus/caching.py` and its CLI, `scripts/cache_preprocessed.py`. Train/validation are the defaults; each cache records the per-image threshold and mask status, and test caching requires explicit opt-in. The config also records the rule parameters and build settings.
+- Added `src/fundus/size_planning.py` to estimate candidate-size coverage, upscaling, build time, disk use, memory, and relative compute.
+- Added `src/fundus/cue_test.py` to profile cached images and evaluate residual grade/source cues with duplicate-group-aware cross-validation. Labels are used for evaluation only.
+- Added synthetic fixtures and focused tests for the cache CLI, caching, size planning, and cue-test helpers. Updated the cache-and-cue notebook with a cache-building/checking section and a cue-test section.
+- Updated the active preprocessing guide and project/notebook READMEs to describe the implementation and pending validation steps. No full official-data cache or cue-test result is recorded yet.
+- **Next:** inspect the two controls affected by more than 2 %, run the focused tests and a dry run, integrate the rule into raw metadata generation, then build and verify the train/validation cache and record the cue-test results.

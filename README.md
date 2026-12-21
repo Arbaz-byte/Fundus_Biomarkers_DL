@@ -27,7 +27,7 @@ The local ID, label, and exact-byte comparison confirms the old copy is the same
 
 ## Preprocessing
 
-The current preprocessing implementation and synthetic unit tests are reusable starting points, not yet validated on the official competition images. Re-audit image dimensions, framing, retina masks, resize behavior, and preprocessing choices on the new training set before caching or training. Do not inspect or tune on the official test set. See [docs/APTOS_PREPROCESSING.md](docs/APTOS_PREPROCESSING.md). The old-copy analysis is archived in [docs/PREPROCESSING.md](docs/PREPROCESSING.md).
+The preprocessing workflow now includes a per-image FOV threshold rule, a frozen cache builder, cache-size planning, and helpers for testing residual grade/source cues. The code and synthetic tests are in place, but the official-data cache and cue test still need to be run and reviewed before these results can guide model training. The official test set remains sealed. See [docs/APTOS_PREPROCESSING.md](docs/APTOS_PREPROCESSING.md); the old-copy analysis is archived in [docs/PREPROCESSING.md](docs/PREPROCESSING.md).
 
 ### 19 December 2026 · Saturated-FOV threshold experiment
 
@@ -35,7 +35,15 @@ The current preprocessing implementation and synthetic unit tests are reusable s
 - A global threshold is rejected: t=20 rescues 129 images but changes 7 of 55 control masks by more than 2 % (maximum 14.57 %).
 - Added a diagnosis-blind, label-free per-image rule in `src/fundus/features/fov_threshold.py`: dark and uniform corners use `max(10, ceil(pooled corner p95) + 3)`; otherwise threshold 10 is retained. The rule rescues 129 images and leaves 35 still saturated, all at 640 × 480.
 - Diagnosis-blind overlay review of 30 rescued/still-saturated examples produced 18 OK and 12 BORDERLINE samples, with 0 FAIL. Keep and flag the remaining 35 full-frame images as `full_frame`; do not drop or repair them. Keep t=10 for preprocessing fallback.
-- Focused tests pass in `tests/test_fov_threshold.py` (`24 passed`). Next work is to inspect the two controls changed by more than 2 %, integrate the rule into cache/metadata generation, rebuild caches, and rerun the cue test.
+- Focused tests pass in `tests/test_fov_threshold.py` (`24 passed`). Next work is to inspect the two controls changed by more than 2 %, integrate the rule into metadata generation, rebuild caches, and rerun the cue test.
+
+### 21 December 2026 · Cache and cue-test tooling
+
+- Added `src/fundus/caching.py` and `scripts/cache_preprocessed.py` to build a size-specific frozen cache with a manifest and config. Train and validation are selected by default; the per-image FOV threshold is recorded per image, and test caching requires explicit opt-in.
+- Added `src/fundus/size_planning.py` to compare candidate sizes by native-resolution coverage, upscaling, estimated time and disk use, memory, and relative compute. Timing and storage are extrapolated from a sample; parallel time assumes ideal scaling.
+- Added `src/fundus/cue_test.py` for cached-image profiling and grouped cross-validation tests of grade and source predictability. Labels are used to measure cues, not to choose preprocessing.
+- Added synthetic test fixtures and focused tests for the cache CLI, caching, size planning, and cue-test helpers. These use generated fundus-like images rather than APTOS data.
+- **Next:** review the two affected controls, run the focused tests and a cache dry run, then build and verify the official train/validation cache and record the cue-test results. No official-data cache or cue-test result is claimed here.
 
 ## Repository layout
 
@@ -51,6 +59,8 @@ scripts/        compare_aptos_sources.py, audit.py, create_aptos_split.py, evalu
 src/fundus/
   __init__.py
   caching.py          builds the preprocessed image cache (train and val only by default)
+  cue_test.py         profiles cached images and evaluates residual grade/source cues
+  size_planning.py    estimates cache coverage, resource use, and preprocessing cost
   datasets/           dataset adapters
   duplicates.py       near-duplicate image grouping
   features/           fov_threshold.py (corner-based threshold rule), image_metadata.py (image and field-of-view measurements), shortcut.py (shortcut-test helpers)
@@ -58,7 +68,7 @@ src/fundus/
   models/             model code (filled in Sprint 1, T-05)
   preprocessing.py    crop, pad, resize and the optional contrast variants
   splits.py           split helpers
-tests/          test_caching, test_fov_threshold, test_image_metadata_fov, test_preprocessing, test_shortcut_and_duplicates, test_splits
+tests/          cache, cue-test, size-planning, FOV-threshold, image-metadata, preprocessing, shortcut, duplicate, and split tests
 .gitignore  LICENSE  pyproject.toml  README.md  requirements.txt
 ```
 
