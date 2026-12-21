@@ -115,8 +115,8 @@ def test_profile_image_and_profile_table(tmp_path):
     for name, corner in (("sat", 14), ("ctl", 0)):
         Image.fromarray(make_fundus(corner=corner)).save(tmp_path / f"{name}.png")
     rows = pd.DataFrame({"image_id": ["sat", "ctl"],
-                        "image_path": [str(tmp_path / "sat.png"), str(tmp_path / "ctl.png")],
-                        "group": ["saturated", "control"]})
+                         "image_path": [str(tmp_path / "sat.png"), str(tmp_path / "ctl.png")],
+                         "group": ["saturated", "control"]})
     profile = ft.profile_table(rows)
     assert {"area_t10", "area_t50", "area_rule", "rule_threshold", "corner_p95"} <= set(profile.columns)
     sat, ctl = profile.set_index("image_id").loc["sat"], profile.set_index("image_id").loc["ctl"]
@@ -136,15 +136,15 @@ def _metadata():
     rows = []
     for index in range(40):
         rows.append({"image_id": f"a{index}", "width": 2588, "height": 1958, "fov_saturated": index < 10,
-                    "fov_area_fraction": 1.0 if index < 10 else 0.8, "brightness_mean": 30 + index})
+                     "fov_area_fraction": 1.0 if index < 10 else 0.8, "brightness_mean": 30 + index})
     for index in range(6):
         rows.append({"image_id": f"b{index}", "width": 1050, "height": 1050, "fov_saturated": False,
-                    "fov_area_fraction": 0.8, "brightness_mean": 40 + index})
+                     "fov_area_fraction": 0.8, "brightness_mean": 40 + index})
     for index in range(3):
         rows.append({"image_id": f"c{index}", "width": 640, "height": 480, "fov_saturated": True,
-                    "fov_area_fraction": 1.0, "brightness_mean": 60})
+                     "fov_area_fraction": 1.0, "brightness_mean": 60})
     rows.append({"image_id": "near", "width": 1050, "height": 1050, "fov_saturated": False,
-                "fov_area_fraction": 0.97, "brightness_mean": 1})  # near-saturated: never a control
+                 "fov_area_fraction": 0.97, "brightness_mean": 1})  # near-saturated: never a control
     frame = pd.DataFrame(rows)
     frame["resolution"] = ft.resolution_label(frame)
     return frame
@@ -247,3 +247,12 @@ def test_preprocess_with_rule_matches_preprocess_basic_at_chosen_threshold():
 def test_preprocess_with_rule_rejects_non_rgb():
     with pytest.raises(ValueError):
         ft.preprocess_with_rule(np.zeros((10, 10), dtype=np.uint8))
+
+
+def test_rule_params_match_function_defaults():
+    import inspect
+    rule = inspect.signature(ft.per_image_threshold).parameters
+    for key in ("floor", "margin", "dark_limit", "uniform_tolerance"):
+        assert rule[key].default == ft.RULE_PARAMS[key]
+    assert inspect.signature(ft.decide_mask).parameters["patch_fraction"].default == ft.RULE_PARAMS["patch_fraction"]
+    assert inspect.signature(ft.corner_stats).parameters["patch_fraction"].default == ft.RULE_PARAMS["patch_fraction"]

@@ -36,6 +36,13 @@ CORNER_NAMES : Tuple[str, ...] = ("tl","tr", "bl", "br")
 # br : bottom right (x = width−1, y = height−1)
 
 BASE_THRESHOLD = 10
+RULE_PARAMS = {
+    "patch_fraction": 0.05,
+    "floor": BASE_THRESHOLD,
+    "margin": 3,
+    "dark_limit": 40.0,
+    "uniform_tolerance": 8.0,
+}
 STATUS_OK = "ok"                  # not saturated at the base threshold
 STATUS_RESCUED = "rescued"        # saturated at t=10, mask is a proper field after the per-image rule
 STATUS_FULL_FRAME = "full_frame"  # still saturated after the rule: retina (probably) fills the frame; flag only
